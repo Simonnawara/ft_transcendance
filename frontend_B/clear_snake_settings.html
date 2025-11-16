@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Clear Snake Settings</title>
+</head>
+<body>
+  <h1>Clear Snake Game Settings</h1>
+  <button onclick="clearSettings()">Clear All Settings</button>
+  <button onclick="setDefaultTheme()">Set Default Theme (classic)</button>
+  <button onclick="setNeonTheme()">Set Neon Theme</button>
+  <button onclick="checkSettings()">Check Current Settings</button>
+  
+  <pre id="output"></pre>
+  
+  <script>
+    function clearSettings() {
+      localStorage.removeItem('snake_game_theme');
+      localStorage.removeItem('snake_custom_settings');
+      document.getElementById('output').textContent = 'Settings cleared!';
+      checkSettings();
+    }
+    
+    function setDefaultTheme() {
+      localStorage.setItem('snake_game_theme', 'classic');
+      localStorage.setItem('snake_custom_settings', JSON.stringify({snakeColor: '', speed: 'normal'}));
+      document.getElementById('output').textContent = 'Set to classic theme with no custom color';
+      checkSettings();
+    }
+    
+    function setNeonTheme() {
+      localStorage.setItem('snake_game_theme', 'neon');
+      localStorage.setItem('snake_custom_settings', JSON.stringify({snakeColor: '', speed: 'normal'}));
+      document.getElementById('output').textContent = 'Set to neon theme with no custom color';
+      checkSettings();
+    }
+    
+    function checkSettings() {
+      const theme = localStorage.getItem('snake_game_theme');
+      const settings = localStorage.getItem('snake_custom_settings');
+      const output = `
+Current Settings:
+-----------------
+Theme: ${theme || 'NOT SET (will default to classic)'}
+Custom Settings: ${settings || 'NOT SET (will use defaults)'}
+
+Parsed Settings:
+${settings ? JSON.stringify(JSON.parse(settings), null, 2) : 'N/A'}
+      `;
+      document.getElementById('output').textContent = output;
+    }
+    
+    // Show current settings on load
+    checkSettings();
+  </script>
+</body>
+</html>

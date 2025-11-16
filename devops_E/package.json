@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@github/copilot": "^0.0.354",
+    "cookie-parser": "^1.4.7"
+  }
+}

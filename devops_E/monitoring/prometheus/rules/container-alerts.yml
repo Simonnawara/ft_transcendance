@@ -1,0 +1,75 @@
+groups:
+  - name: container.alerts
+    interval: 30s
+    rules:
+      # Container Resource Alerts
+      - alert: ContainerHighCPU
+        expr: (sum(rate(container_cpu_usage_seconds_total{name!=""}[5m])) by (name) * 100) > 80
+        for: 10m
+        labels:
+          severity: warning
+          type: resource
+        annotations:
+          summary: "Container {{ $labels.name }} high CPU usage"
+          description: "Container {{ $labels.name }} CPU usage is above 80% (current: {{ $value }}%)"
+
+      - alert: ContainerHighMemory
+        expr: (container_memory_usage_bytes{name!=""} / container_spec_memory_limit_bytes * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          type: resource
+        annotations:
+          summary: "Container {{ $labels.name }} high memory usage"
+          description: "Container {{ $labels.name }} memory usage is above 80% (current: {{ $value }}%)"
+
+      - alert: ContainerCriticalMemory
+        expr: (container_memory_usage_bytes{name!=""} / container_spec_memory_limit_bytes * 100) > 95
+        for: 2m
+        labels:
+          severity: critical
+          type: resource
+        annotations:
+          summary: "Container {{ $labels.name }} critical memory usage"
+          description: "Container {{ $labels.name }} memory usage is above 95% (current: {{ $value }}%). Risk of OOM kill."
+
+      - alert: ContainerRestarting
+        expr: rate(container_last_seen{name!=""}[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          type: stability
+        annotations:
+          summary: "Container {{ $labels.name }} is restarting"
+          description: "Container {{ $labels.name }} has restarted {{ $value }} times in the last 5 minutes"
+
+      - alert: ContainerOOMKilled
+        expr: (container_memory_failures_total{scope="container", type="oom_kill"}) > 0
+        for: 1m
+        labels:
+          severity: critical
+          type: stability
+        annotations:
+          summary: "Container was OOM killed"
+          description: "Container {{ $labels.name }} was killed due to out-of-memory condition"
+
+      # Container Volume Alerts
+      - alert: ContainerVolumeHighUsage
+        expr: (container_fs_usage_bytes{name!=""} / container_fs_limit_bytes * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          type: resource
+        annotations:
+          summary: "Container {{ $labels.name }} high volume usage"
+          description: "Container {{ $labels.name }} volume usage is above 80% (current: {{ $value }}%)"
+
+      - alert: ContainerVolumeCriticalUsage
+        expr: (container_fs_usage_bytes{name!=""} / container_fs_limit_bytes * 100) > 95
+        for: 2m
+        labels:
+          severity: critical
+          type: resource
+        annotations:
+          summary: "Container {{ $labels.name }} critical volume usage"
+          description: "Container {{ $labels.name }} volume usage is above 95% (current: {{ $value }}%). Risk of write failures."

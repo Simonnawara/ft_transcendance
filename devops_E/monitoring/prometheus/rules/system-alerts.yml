@@ -1,0 +1,105 @@
+groups:
+  - name: system.alerts
+    interval: 30s
+    rules:
+      # Prometheus Self-Monitoring
+      - alert: PrometheusDown
+        expr: up{job="prometheus"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: monitoring
+        annotations:
+          summary: "Prometheus is down"
+          description: "Prometheus monitoring system is unreachable. Alerting is affected."
+
+      - alert: PrometheusConfigReloadFailed
+        expr: prometheus_config_last_reload_successful == 0
+        for: 5m
+        labels:
+          severity: warning
+          service: monitoring
+        annotations:
+          summary: "Prometheus config reload failed"
+          description: "Prometheus configuration reload has failed. Check the config files for syntax errors."
+
+      - alert: PrometheusTargetDown
+        expr: up == 0
+        for: 3m
+        labels:
+          severity: warning
+          service: monitoring
+        annotations:
+          summary: "Prometheus target {{ $labels.job }} is down"
+          description: "Prometheus target {{ $labels.job }} ({{ $labels.instance }}) has been down for more than 3 minutes"
+
+      - alert: PrometheusTSDBCompactionsFailed
+        expr: rate(prometheus_tsdb_compactions_failed_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          service: monitoring
+        annotations:
+          summary: "Prometheus TSDB compactions failing"
+          description: "Prometheus TSDB is experiencing compaction failures"
+
+      - alert: PrometheusRuleEvaluationFailures
+        expr: rate(prometheus_rule_evaluation_failures_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          service: monitoring
+        annotations:
+          summary: "Prometheus rule evaluation failures"
+          description: "Prometheus is experiencing rule evaluation failures (rate: {{ $value }}/sec)"
+
+      # General Service Availability
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is DOWN"
+          description: "Service {{ $labels.job }} on {{ $labels.instance }} has been unreachable for more than 1 minute"
+
+      # Host Resource Alerts
+      - alert: HostHighCPU
+        expr: 100 - (avg by (instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 10m
+        labels:
+          severity: warning
+          type: host
+        annotations:
+          summary: "Host {{ $labels.instance }} high CPU usage"
+          description: "Host CPU usage is above 85% (current: {{ $value }}%)"
+
+      - alert: HostHighMemory
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+          type: host
+        annotations:
+          summary: "Host {{ $labels.instance }} high memory usage"
+          description: "Host memory usage is above 85% (current: {{ $value }}%)"
+
+      - alert: HostDiskSpaceLow
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs"} / node_filesystem_size_bytes * 100) < 20
+        for: 5m
+        labels:
+          severity: warning
+          type: host
+        annotations:
+          summary: "Host {{ $labels.instance }} low disk space"
+          description: "Host disk {{ $labels.mountpoint }} has less than 20% free space (current: {{ $value }}%)"
+
+      - alert: HostDiskSpaceCritical
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs"} / node_filesystem_size_bytes * 100) < 10
+        for: 2m
+        labels:
+          severity: critical
+          type: host
+        annotations:
+          summary: "Host {{ $labels.instance }} critical disk space"
+          description: "Host disk {{ $labels.mountpoint }} has less than 10% free space (current: {{ $value }}%). Immediate action required."

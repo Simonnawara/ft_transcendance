@@ -1,0 +1,281 @@
+.snake-mp-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 600px;
+  padding: 2rem;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border-radius: 12px;
+}
+
+.snake-mp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: 1.5rem;
+  gap: 2rem;
+}
+
+.player-info {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.player-name {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.player-score {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #fff;
+}
+
+.vs-badge {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #ff6b6b;
+  text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+}
+
+.waiting-badge,
+.ready-badge,
+.dead-badge {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  display: inline-block;
+}
+
+.waiting-badge {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+}
+
+.ready-badge {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+}
+
+.dead-badge {
+  background: rgba(244, 67, 54, 0.2);
+  color: #f44336;
+}
+
+.snake-mp-canvas-wrapper {
+  position: relative;
+  display: inline-block;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.snake-mp-canvas {
+  display: block;
+  /* background removed - handled by canvas rendering with theme colors */
+  border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.game-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.waiting-info,
+.spectator-waiting,
+.game-over-message {
+  text-align: center;
+  color: #fff;
+  padding: 2rem;
+}
+
+.waiting-info h2,
+.spectator-waiting h2,
+.game-over-message h2 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: #fff;
+}
+
+.waiting-info p,
+.spectator-waiting p {
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+  color: #ccc;
+}
+
+.ready-button {
+  padding: 1rem 2rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.ready-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.ready-button:active {
+  transform: translateY(0);
+}
+
+.winner-text {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #4caf50;
+  margin-bottom: 1.5rem;
+}
+
+.final-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 1.2rem;
+  color: #fff;
+}
+
+.final-scores div {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.75rem;
+  border-radius: 6px;
+}
+
+.snake-mp-footer {
+  margin-top: 2rem;
+  display: flex;
+  gap: 3rem;
+  width: 100%;
+  max-width: 500px;
+  justify-content: space-between;
+}
+
+.controls-guide,
+.game-rules {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.controls-guide h3,
+.game-rules h3 {
+  font-size: 1rem;
+  color: #fff;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: #ccc;
+}
+
+.control-row kbd {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.game-rules p {
+  font-size: 0.9rem;
+  color: #ccc;
+  text-align: center;
+  margin: 0.5rem 0;
+}
+
+.countdown-display {
+  text-align: center;
+  color: #fff;
+}
+
+.countdown-number {
+  font-size: 8rem;
+  font-weight: bold;
+  color: #4caf50;
+  text-shadow: 0 0 30px rgba(76, 175, 80, 0.8);
+  animation: pulse 1s ease-in-out;
+}
+
+.countdown-text {
+  font-size: 2rem;
+  margin-top: 1rem;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.error-message,
+.loading-message {
+  text-align: center;
+  padding: 2rem;
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+.error-message {
+  color: #f44336;
+}
+
+@media (max-width: 768px) {
+  .snake-mp-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .vs-badge {
+    transform: rotate(90deg);
+  }
+
+  .snake-mp-footer {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}

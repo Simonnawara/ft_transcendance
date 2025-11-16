@@ -1,0 +1,149 @@
+.snake-theme-selector {
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+  border: 2px solid rgba(17, 153, 142, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.snake-theme-selector-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #11998e;
+  margin: 0 0 1.5rem 0;
+  text-align: center;
+}
+
+.snake-theme-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.snake-theme-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.snake-theme-option:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  border-color: #11998e;
+}
+
+.snake-theme-option.active {
+  border-color: #11998e;
+  box-shadow: 0 0 20px rgba(17, 153, 142, 0.5);
+}
+
+.snake-theme-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 60px;
+  width: 100%;
+}
+
+.snake-theme-preview-head {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.snake-eye {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+.snake-theme-preview-body {
+  width: 25px;
+  height: 25px;
+  border-radius: 3px;
+}
+
+.snake-theme-preview-food {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  margin-left: 0.5rem;
+}
+
+.snake-theme-info {
+  text-align: center;
+  width: 100%;
+}
+
+.snake-theme-name {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 0.5rem 0;
+}
+
+.snake-theme-description {
+  font-size: 0.875rem;
+  color: #666;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.snake-theme-active-indicator {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 32px;
+  height: 32px;
+  background: #11998e;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 2px 8px rgba(17, 153, 142, 0.4);
+}
+
+@media (max-width: 768px) {
+  .snake-theme-options {
+    grid-template-columns: 1fr;
+  }
+
+  .snake-theme-option {
+    padding: 1rem;
+  }
+
+  .snake-theme-preview {
+    height: 50px;
+  }
+
+  .snake-theme-preview-head {
+    width: 25px;
+    height: 25px;
+  }
+
+  .snake-theme-preview-body {
+    width: 20px;
+    height: 20px;
+  }
+
+  .snake-theme-preview-food {
+    width: 16px;
+    height: 16px;
+  }
+}

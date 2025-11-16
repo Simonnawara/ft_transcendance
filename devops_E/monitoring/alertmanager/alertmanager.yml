@@ -1,0 +1,136 @@
+global:
+  resolve_timeout: 5m
+  # SMTP configuration (optional - configure with your email settings)
+  # smtp_smarthost: 'smtp.gmail.com:587'
+  # smtp_from: 'alerts@transcendence.local'
+  # smtp_auth_username: 'your-email@gmail.com'
+  # smtp_auth_password: 'your-app-password'
+  # smtp_require_tls: true
+
+# Templates for alert notifications
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# Route tree for alert dispatching
+route:
+  # Default receiver for all alerts
+  receiver: 'default-receiver'
+
+  # Group alerts by these labels
+  group_by: ['alertname', 'service', 'severity']
+
+  # Wait time before sending initial notification
+  group_wait: 30s
+
+  # Wait time before sending notifications about new alerts in the same group
+  group_interval: 5m
+
+  # Wait time before re-sending notifications for firing alerts
+  repeat_interval: 4h
+
+  # Child routes with specific routing rules
+  routes:
+    # Critical alerts - immediate notification
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 10s
+      repeat_interval: 15m
+      continue: true  # Also send to default receiver
+
+    # Warning alerts - less urgent
+    - match:
+        severity: warning
+      receiver: 'warning-alerts'
+      group_wait: 1m
+      repeat_interval: 2h
+
+    # Database-specific alerts
+    - match:
+        service: database
+      receiver: 'database-alerts'
+      group_by: ['alertname', 'service']
+      repeat_interval: 30m
+
+    # Application alerts
+    - match_re:
+        service: (backend|frontend|auth)
+      receiver: 'application-alerts'
+      group_by: ['alertname', 'service']
+      repeat_interval: 1h
+
+# Inhibition rules - suppress certain alerts when others are firing
+inhibit_rules:
+  # Inhibit warning alerts if critical alert is firing for same service
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['service', 'instance']
+
+  # If service is down, don't alert on high resource usage
+  - source_match:
+      alertname: 'ServiceDown'
+    target_match_re:
+      alertname: '(HighCPU|HighMemory|HighDisk).*'
+    equal: ['service', 'instance']
+
+  # If Prometheus is down, suppress target down alerts
+  - source_match:
+      alertname: 'PrometheusDown'
+    target_match:
+      alertname: 'PrometheusTargetDown'
+
+# Receivers define where and how alerts are sent
+receivers:
+  # Default receiver - logs to console
+  - name: 'default-receiver'
+    webhook_configs:
+      - url: 'http://localhost:5001/webhook'
+        send_resolved: true
+    # Uncomment to enable email notifications
+    # email_configs:
+    #   - to: 'team@example.com'
+    #     headers:
+    #       Subject: '[Transcendence] Alert: {{ .GroupLabels.alertname }}'
+    #     html: '{{ template "email.default.html" . }}'
+
+  # Critical alerts receiver
+  - name: 'critical-alerts'
+    webhook_configs:
+      - url: 'http://localhost:5001/webhook/critical'
+        send_resolved: true
+    # Uncomment for Slack integration
+    # slack_configs:
+    #   - api_url: 'YOUR_SLACK_WEBHOOK_URL'
+    #     channel: '#critical-alerts'
+    #     title: ':fire: CRITICAL Alert'
+    #     text: '{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}'
+    #     send_resolved: true
+
+  # Warning alerts receiver
+  - name: 'warning-alerts'
+    webhook_configs:
+      - url: 'http://localhost:5001/webhook/warning'
+        send_resolved: true
+    # Uncomment for email
+    # email_configs:
+    #   - to: 'dev-team@example.com'
+    #     headers:
+    #       Subject: '[Transcendence] Warning: {{ .GroupLabels.alertname }}'
+
+  # Database alerts receiver
+  - name: 'database-alerts'
+    webhook_configs:
+      - url: 'http://localhost:5001/webhook/database'
+        send_resolved: true
+    # Uncomment for PagerDuty integration
+    # pagerduty_configs:
+    #   - service_key: 'YOUR_PAGERDUTY_SERVICE_KEY'
+    #     description: '{{ .GroupLabels.alertname }}: {{ .Annotations.summary }}'
+
+  # Application alerts receiver
+  - name: 'application-alerts'
+    webhook_configs:
+      - url: 'http://localhost:5001/webhook/application'
+        send_resolved: true

@@ -1,0 +1,26 @@
+# Development Dockerfile for Backend (NestJS)
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install development dependencies
+RUN apk add --no-cache curl netcat-openbsd
+
+# Copy package files
+COPY package*.json ./
+RUN npm install
+
+# Copy scripts from backend_a (now that they're there)
+COPY entrypoint.sh ./
+COPY healthcheck.sh ./
+COPY wait-for-it.sh ./
+
+RUN chmod +x entrypoint.sh healthcheck.sh wait-for-it.sh
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=5 \
+  CMD ./healthcheck.sh
+
+ENTRYPOINT ["./entrypoint.sh"]
+CMD ["npm", "run", "start:dev"]

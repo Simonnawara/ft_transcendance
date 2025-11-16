@@ -1,0 +1,76 @@
+groups:
+  - name: application.alerts
+    interval: 30s
+    rules:
+      # Backend Service Alerts
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "Backend service is down"
+          description: "The backend service has been unreachable for more than 1 minute. Immediate action required."
+
+      - alert: BackendHighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="backend"}[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "Backend high response time"
+          description: "Backend p95 response time is above 2 seconds (current: {{ $value }}s)"
+
+      - alert: BackendHighErrorRate
+        expr: (rate(http_requests_total{job="backend",status=~"5.."}[5m]) / rate(http_requests_total{job="backend"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "Backend high error rate"
+          description: "Backend error rate is above 5% (current: {{ $value | humanizePercentage }})"
+
+      - alert: BackendHighRequestRate
+        expr: rate(http_requests_total{job="backend"}[5m]) > 1000
+        for: 10m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "Backend experiencing high request rate"
+          description: "Backend is receiving {{ $value }} requests/second, which is unusually high"
+
+      # Frontend Service Alerts
+      - alert: FrontendDown
+        expr: up{job="frontend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: frontend
+        annotations:
+          summary: "Frontend service is down"
+          description: "The frontend service has been unreachable for more than 1 minute"
+
+      # Auth Service Alerts
+      - alert: AuthServiceDown
+        expr: up{job="auth"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: auth
+        annotations:
+          summary: "Auth service is down"
+          description: "The authentication service has been unreachable for more than 1 minute. Users cannot login."
+
+      - alert: HighAuthenticationFailureRate
+        expr: (rate(auth_failures_total[5m]) / rate(auth_attempts_total[5m])) > 0.3
+        for: 5m
+        labels:
+          severity: warning
+          service: auth
+        annotations:
+          summary: "High authentication failure rate"
+          description: "Authentication failure rate is above 30% (current: {{ $value | humanizePercentage }})"
